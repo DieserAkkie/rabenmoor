@@ -1,7 +1,7 @@
 {
- "version": "2.3.0",
- "code": 230,
- "size": 23049766,
- "sha256": "461556719ef13937e45a8b57cdfb96127ad3620d0d5c3df07303f89f714e0371",
- "neu": "Update-Fenster beim Start und kleinere App."
+ "version": "2.4.0",
+ "code": 240,
+ "size": 14374498,
+ "sha256": "8dadf0b5260efb26552486435b9540f507482b2056bf33d4f5e4bd946d0b657c",
+ "neu": "Das Erklärvideo füllt jetzt das ganze Bild, auf dem Tablet und am Fernseher."
 }
