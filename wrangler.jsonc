@@ -1,0 +1,11 @@
+{
+  // Vermittlungsstelle von Rabenmoor: verbindet Tablet und Handys über das Internet
+  "name": "rabenmoor",
+  "main": "netz/worker.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": { "directory": "netz/seite", "binding": "SEITE", "html_handling": "none", "not_found_handling": "none" },
+  "durable_objects": { "bindings": [{ "name": "RAUM", "class_name": "Raum" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Raum"] }]
+}
