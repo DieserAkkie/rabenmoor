@@ -1,7 +1,7 @@
 {
- "version": "2.4.0",
- "code": 240,
- "size": 14374498,
- "sha256": "8dadf0b5260efb26552486435b9540f507482b2056bf33d4f5e4bd946d0b657c",
- "neu": "Das Erklärvideo füllt jetzt das ganze Bild, auf dem Tablet und am Fernseher."
+ "version": "2.5.0",
+ "code": 250,
+ "size": 14378594,
+ "sha256": "d9c78f2468b178593a083c79fa5859b568770d89dd8c486950b59343973f2c08",
+ "neu": "Mitspielen geht jetzt auch über mobile Daten und andere Netze. Einfach den neuen QR-Code scannen oder den Link teilen."
 }
