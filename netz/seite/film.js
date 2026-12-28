@@ -142,7 +142,7 @@ const seek=t=>{
 
 let raf=0,last=-1,base=0,at=0,w=0,h=0,slow=0,prev=0;
 const size=()=>{if(el.clientWidth!==w||el.clientHeight!==h){w=el.clientWidth;h=el.clientHeight;if(w&&h){layout(w,h);last=-1}}};
-const show=t=>{size();if(!w||t===last)return;last=t;const a=performance.now();seek(t);slow=slow*.9+(performance.now()-a)*.1};
+const show=t=>{size();if(!w||t===last)return;last=t;const a=performance.now();seek(t);if(el.bild)el.bild(t,dayAt(t));slow=slow*.9+(performance.now()-a)*.1};
 /* Tonuhr glaetten: currentTime springt auf manchen Geraeten in groben Schritten */
 const now=()=>{const c=audio.currentTime,p=performance.now();if(audio.paused||c!==at){const e=base?base+(p-prev)/1000:c;at=c;base=!audio.paused&&Math.abs(e-c)<.12?e+(c-e)*.1:c;prev=p;return base}return Math.min(base+(p-prev)/1000,c+.3)};
 let tick=0;const step=p=>{raf=requestAnimationFrame(step);if(p-tick<1000/(slow>11?24:fps||60)-3)return;tick=p;show(now())};
