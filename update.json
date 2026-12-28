@@ -1,7 +1,7 @@
 {
- "version": "3.0.0",
- "code": 300,
+ "version": "3.1.0",
+ "code": 310,
  "size": 14546530,
- "sha256": "fada780c10ca689e3630deacea17e26798815dd05febccee055989d7617777d6",
- "neu": "Neuer Look, Animationen für jede Rolle und jeden Sieg, NPCs schwerer zu durchschauen, „Was ist neu“ im Hauptmenü."
+ "sha256": "b9bc033450ee61947d920f06c89e2dd22761d6ce5a7928e278040cafa0e405c9",
+ "neu": "Moorwasser mit Spiegelungen, Schilf und Glühwürmchen, stärkeres Leuchten."
 }
