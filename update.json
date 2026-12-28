@@ -1,7 +1,7 @@
 {
- "version": "2.6.0",
- "code": 260,
- "size": 14378594,
- "sha256": "b59a59c64c79e31914eb6688d6b430df1cd0c9fd5a54200f560490ee3ff117c4",
- "neu": "Werwölfe sehen auf dem Handy ihr Rudel markiert, Verliebte ihren Partner."
+ "version": "3.0.0",
+ "code": 300,
+ "size": 14546530,
+ "sha256": "fada780c10ca689e3630deacea17e26798815dd05febccee055989d7617777d6",
+ "neu": "Neuer Look, Animationen für jede Rolle und jeden Sieg, NPCs schwerer zu durchschauen, „Was ist neu“ im Hauptmenü."
 }
