@@ -1,7 +1,7 @@
 {
- "version": "3.1.2",
- "code": 312,
- "size": 14861922,
- "sha256": "cb27218cb9c2a2744df35a2a26033b98ccba2e1777104c3a5afaf4b809ac4ed9",
- "neu": "Logo beim Start nicht mehr gestaucht, neue Bilder erscheinen sofort."
+ "version": "3.2.0",
+ "code": 320,
+ "size": 15672992,
+ "sha256": "2436ea5cb87bf108943df3273a0edccf5d8751afc6e163e5a1a975c0a56472f5",
+ "neu": "Musik in der Lobby"
 }
