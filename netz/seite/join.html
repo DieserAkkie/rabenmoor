@@ -23,6 +23,12 @@ input{width:100%;min-height:58px;background:#0d0817;border:1px solid var(--line)
 .pick button small{display:block;font-size:14px;color:#ff8f86}
 .pick button[aria-pressed=true]{background:linear-gradient(135deg,#8f3dff88,#c04ef077);border-color:var(--red);box-shadow:0 0 0 2px var(--red)}
 .night .pick button[aria-pressed=true]{background:#33165c;color:#efe2ff;border-color:#8a48c9;box-shadow:0 0 0 2px #8a48c9}
+.mates{display:grid;gap:8px;width:100%}.mates>span{font-size:15px;color:#ff9db0;font-weight:600}.mates>div{display:flex;flex-wrap:wrap;gap:10px}
+.mate{flex:1 1 calc(50% - 5px);display:flex;align-items:center;gap:10px;min-height:62px;padding:8px 12px;border-radius:18px;border:2px solid #ff4d6d;background:#ff4d6d26;font-weight:700;line-height:1.15;text-align:left;overflow-wrap:anywhere}.mate small{display:block;font-size:14px;font-weight:500;color:#ff9db0}.mate.out{border-style:dashed;opacity:.6}
+.heart>span,.heart small{color:#ffa6dc}.heart .mate{border-color:#ff7ac8;background:#ff7ac826}
+.mate{hyphens:auto}.mate>span{min-width:0}.tight{padding:16px 14px;gap:8px}.tight .ic{width:84px;height:84px}.tight>p{font-size:15px}.tight .mate{min-height:54px;padding:6px 10px;gap:8px;font-size:16px}.tight .mate .s{width:28px;height:28px}
+.night .mate{background:#2a0c18;border-color:#b8385a;color:#f3dbe3}.night .heart .mate{background:#2b0c22;border-color:#b84a8c}
+.pick .mine{border:2px solid #b84a8c;color:#f3dbe9}.hb{display:inline-flex;align-items:center;gap:6px}.hb svg{width:22px;height:22px;flex:none}
 .card{background:linear-gradient(160deg,rgba(255,255,255,.13),rgba(255,255,255,.05)),#140c22;border:1px solid var(--line);border-radius:24px;padding:22px 16px;text-align:center;display:grid;justify-items:center;gap:10px}
 .night .card{background:#0d0815;border-color:#2b2040}
 .ic{width:150px;height:150px}.s{width:34px;height:34px;flex:none}
@@ -80,13 +86,18 @@ amor:{t0:'Amor',k:'In der ersten Nacht verliebst du zwei Personen, auch dich sel
 guard:{t0:'Beschützer',k:'Du bewachst jede Nacht eine Person vor den Werwölfen, auch dich selbst. Nie zweimal hintereinander dieselbe. Gegen Gift hilft es nicht.',g:DORF,n:['Wenn der Beschützer gerufen wird, nimm dein Handy.','Tippe auf die Person, die du bewachen willst.','Greifen die Werwölfe sie an, überlebt sie.'],t:'Achte darauf, wer für das Dorf wichtig ist.',x:'Bewache Leute, die viel wissen, zum Beispiel die Seherin.'},
 girl:{t0:'Kleines Mädchen',k:'Du darfst blinzeln, während die Werwölfe wach sind. Lass dich nicht erwischen.',g:DORF,n:['Du wirst nicht gerufen und brauchst dein Handy nachts nicht.','Während die Werwölfe wach sind, darfst du ganz kurz blinzeln.'],t:'Gib Hinweise auf das, was du gesehen hast.',x:'Sag nicht direkt, dass du geblinzelt hast.'},
 villager:{t0:'Dorfbewohner',k:'Du hast keine Sonderkraft. Hör gut zu, finde Widersprüche und stimme klug ab.',g:DORF,n:['Du schläfst. Lass die Augen zu.'],t:'Rede mit, frag nach und stimm gegen die Person, der du am wenigsten glaubst.',x:'Achte auch auf die, die sehr still sind.'}};
-const LOVE=n=>`Du bist in <b>${esc(n)}</b> verliebt. Stirbt einer von euch, stirbt auch der andere. Bleibt am Ende nur ihr zwei übrig, gewinnt ihr gemeinsam, egal welche Rollen ihr habt.`;
+/* Partner markieren: Rudel rot mit Wolf, Liebe rosa mit Herz. Ältere Apps schicken nur m.pack als Text. */
+const mate=(r,n,x,c='')=>`<div class="mate ${c}">${ic(r,'s')}<span>${esc(n)}<small>${x}</small></span></div>`;
+const packBox=(l,a)=>a&&a.length?`<div class="mates"><span>${l}</span><div>${a.map(x=>mate('wolf',x.n,x.d?'Werwolf, tot':'Werwolf',x.d?'out':'')).join('')}</div></div>`:'';
+const heartBox=m=>m.love?`<div class="mates heart"><span>Verliebt in</span><div>${mate('amor',m.love,'Deine Liebe')}</div></div>`:'';
+const matesOf=m=>m.mates||(m.pack?m.pack.split(', ').map(n=>({n})):[]);
+const LOVE2='Stirbt einer von euch, stirbt auch der andere. Bleibt am Ende nur ihr zwei übrig, gewinnt ihr gemeinsam, egal welche Rollen ihr habt.';
 let ht,film;
 function shut(){clearTimeout(ht);const d=$('help');if(d)d.remove();if(film){film.pause();film=null}}
 function sheet(html,sec){shut();const d=document.createElement('div');d.id='help';d.setAttribute('role','dialog');d.innerHTML='<div>'+html+'<button class="go" id="hx">Schließen</button></div>';document.body.append(d);$('hx').onclick=shut;if(sec){ht=setTimeout(shut,sec*1000);d.onscroll=()=>{clearTimeout(ht);ht=setTimeout(shut,sec*1000)}}}
 function help(){
   const m=V.me,h=H[m.role];if(!h)return;
-  sheet(`<div class="row">${ic(m.role,'s')}<h1>${esc(h.t0)}</h1></div>${m.note?`<p class="now"><b>Dein Stand:</b> ${esc(m.note)}</p>`:''}${m.pack?`<p class="now"><b>Dein Rudel:</b> ${esc(m.pack)}</p>`:''}<div><h3>Dein Ziel</h3><p>${h.g}</p></div><div><h3>Nachts</h3><ol>${h.n.map(x=>`<li>${x}</li>`).join('')}</ol></div><div><h3>Tagsüber</h3><p>${h.t}</p></div><div><h3>Tipp</h3><p>${h.x}</p></div>${m.love?`<div><h3>Verliebt</h3><p>${LOVE(m.love)}</p></div>`:''}<button id="hall">Alle Rollen</button>`,45);
+  sheet(`<div class="row">${ic(m.role,'s')}<h1>${esc(h.t0)}</h1></div>${m.note?`<p class="now"><b>Dein Stand:</b> ${esc(m.note)}</p>`:''}${packBox('Dein Rudel',matesOf(m))}<div><h3>Dein Ziel</h3><p>${h.g}</p></div><div><h3>Nachts</h3><ol>${h.n.map(x=>`<li>${x}</li>`).join('')}</ol></div><div><h3>Tagsüber</h3><p>${h.t}</p></div><div><h3>Tipp</h3><p>${h.x}</p></div>${m.love?`<div><h3>Verliebt</h3>${heartBox(m)}<p style="margin-top:8px">${LOVE2}</p></div>`:''}<button id="hall">Alle Rollen</button>`,45);
   $('hall').onclick=allRoles;
 }
 function allRoles(){sheet(`<h1>Alle Rollen</h1><ul style="gap:16px">${Object.entries(H).map(([r,h])=>`<li class="row" style="align-items:start">${ic(r,'s')}<span><b>${h.t0}</b><br><span class="dim">${h.k}</span></span></li>`).join('')}</ul><p class="dim">Alle außer den Werwölfen gewinnen, wenn sämtliche Werwölfe besiegt sind.</p>`,90)}
@@ -111,9 +122,9 @@ function foot(){
 }
 function peek(on){
   const m=V.me,h=$('peek');if(h)h.remove();if(!on)return;
-  const d=document.createElement('div');d.id='peek';d.style.cssText='position:fixed;inset:0 0 100px;display:grid;place-content:center;padding:20px;background:'+(document.body.className?'#030205':'#0d0817')+';z-index:5;pointer-events:none';
-  d.innerHTML=`<div class="card">${ic(m.role)}<h1>${esc(m.rname)}</h1><p>${H[m.role]?H[m.role].k:esc(m.rtext)}</p>${m.love?`<p>${LOVE(m.love)}</p>`:''}${m.pack?`<p>Mit dir im Rudel: <b>${esc(m.pack)}</b></p>`:''}</div>`;
-  app.append(d);
+  const d=document.createElement('div');d.id='peek';d.style.cssText='position:fixed;inset:0 0 100px;display:grid;place-content:center;padding:8px 20px;overflow:hidden;background:'+(document.body.className?'#030205':'#0d0817')+';z-index:5;pointer-events:none';
+  d.innerHTML=`<div class="card${m.love||matesOf(m).length?' tight':''}">${ic(m.role)}<h1>${esc(m.rname)}</h1><p>${H[m.role]?H[m.role].k:esc(m.rtext)}</p>${m.love?heartBox(m)+'<p>Stirbt einer von euch, stirbt auch der andere.</p>':''}${packBox('Mit dir im Rudel',matesOf(m))}</div>`;
+  app.append(d);const c=d.firstChild,z=(d.clientHeight-16)/c.offsetHeight;if(z<1)c.style.transform=`scale(${z})`; // passt auch auf kleine Handys
 }
 function wire(){
   const h=$('hold');if(!h)return;$('hbtn').onclick=help;
@@ -128,10 +139,12 @@ function draw(){
     const f=async()=>{const n=$('nm').value.trim();if(!n){$('er').textContent='Bitte gib deinen Namen ein.';return}stay();st.name=n;keep();$('jo').disabled=true;if(!await send({t:'join',name:n})){$('er').textContent='Das Spielgerät antwortet nicht. Ist das Spiel dort offen?';$('jo').disabled=false}};
     $('jo').onclick=f;$('nm').onkeydown=e=>{if(e.key==='Enter')f()};return}
   const T=v.title?`<h2>${esc(v.title)}</h2>`:'',P=v.text?`<p>${esc(v.text)}</p>`:'';let h='';
+  /* Nur nachts, tagsüber könnte jemand mitlesen */
+  const pals=v.live&&v.me&&v.me.mates?v.me.mates.filter(x=>!x.d):[],mine=o=>v.night&&v.me&&v.me.love===o.n;
   if(v.scr==='wait')h=`<div class="mid">${v.icon?ic(v.icon):v.night&&v.me?'':'<img src="/img/akki-emblem.png" width="520" height="407" alt="" style="width:150px;height:auto">'}${T}${P}</div>${v.me?'':'<div class="foot"><button id="vid">Erklärvideo ansehen</button><button id="rol">Alle Rollen</button></div>'}`;
   else if(v.scr==='role')h=`<div class="mid"><p class="dim">${esc(v.me.name)}</p><h1>Deine Rolle ist bereit</h1><p>Halte den Knopf unten gedrückt. Lass niemanden mitschauen.</p></div><button class="go" id="ok" disabled>Ich kenne meine Rolle</button>`;
-  else if(v.scr==='info')h=`<div class="mid" style="width:100%"><div class="card" style="width:100%">${v.icon?ic(v.icon):''}${T}${P}</div></div><button class="go" id="ok">${esc(v.ok||'Weiter')}</button>`;
-  else if(v.scr==='pick')h=`${T}${P}<div class="pick">${v.from.map(o=>`<button data-i="${+o.i}" aria-pressed="false">${esc(o.n)}<small data-w="${+o.i}"></small></button>`).join('')}</div><div class="push row">${v.skip?`<button id="no" style="min-height:60px">${esc(v.skip)}</button>`:''}<button class="go" id="ok" disabled>${esc(v.ok)}</button></div>`;
+  else if(v.scr==='info')h=`<div class="mid" style="width:100%"><div class="card" style="width:100%">${v.icon?ic(v.icon):''}${T}${v.icon==='amor'&&v.title==='Verliebt'&&v.me&&v.me.love?heartBox(v.me)+`<p>${LOVE2}</p>`:P}</div></div><button class="go" id="ok">${esc(v.ok||'Weiter')}</button>`;
+  else if(v.scr==='pick')h=`${T}${P}${pals.length?packBox('Dein Rudel',pals)+'<p class="dim" style="font-size:15px;font-weight:600;margin-bottom:-6px">Euer Opfer</p>':''}<div class="pick">${v.from.map(o=>`<button${mine(o)?' class="mine"':''} data-i="${+o.i}" aria-pressed="false">${mine(o)?`<span class="hb">${ic('amor','')}${esc(o.n)}</span>`:esc(o.n)}<small data-w="${+o.i}"></small></button>`).join('')}</div><div class="push row">${v.skip?`<button id="no" style="min-height:60px">${esc(v.skip)}</button>`:''}<button class="go" id="ok" disabled>${esc(v.ok)}</button></div>`;
   else if(v.scr==='day')h=`${T}${P}<p class="dim">Redet miteinander! ${v.npc?'Mit den Knöpfen hören dich auch die NPCs.':'Mit den Knöpfen sehen alle deinen Verdacht.'}</p><div class="pick">${v.from.map(o=>`<button data-i="${+o.i}" aria-pressed="false">${esc(o.n)}</button>`).join('')}</div><div class="push row"><button id="df" disabled style="min-height:60px">Verteidigen</button><button class="go" id="su" disabled>Verdächtigen</button></div>`;
   else if(v.scr==='dead')h=`<div class="mid"><h1>Du bist tot</h1><p>${esc(v.text||'Schweig wie ein Grab und schau den anderen zu.')}</p></div><button id="all">Halten, um alle Rollen zu sehen</button>`;
   else if(v.scr==='end')h=`<div class="mid">${ic(v.icon)}<h1>${esc(v.title)}</h1>${P}</div><ul>${v.all.map(a=>`<li class="row">${ic(a.r,'s')}<span>${esc(a.n)}</span><span class="dim" style="text-align:right">${esc(a.x)}</span></li>`).join('')}</ul>`;
