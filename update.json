@@ -1,7 +1,7 @@
 {
- "version": "3.1.1",
- "code": 311,
+ "version": "3.1.2",
+ "code": 312,
  "size": 14861922,
- "sha256": "51205b2f13a4ad6822914d09819f7858051c74f906f36d478c9c6bbcdb61ed5c",
- "neu": "Logo mit sauberen Rändern, keine harten Kanten mehr im Mondlicht."
+ "sha256": "cb27218cb9c2a2744df35a2a26033b98ccba2e1777104c3a5afaf4b809ac4ed9",
+ "neu": "Logo beim Start nicht mehr gestaucht, neue Bilder erscheinen sofort."
 }
