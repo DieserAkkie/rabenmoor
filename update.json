@@ -1,7 +1,7 @@
 {
- "version": "3.3.1",
- "code": 331,
- "size": 16418526,
- "sha256": "08bb3b6afa939ab60949d4ac7d84f79fdbda7719624d4936c6e2bec85810e815",
- "neu": "Erklärvideo ohne Balken und mit schärferem Bild"
+ "version": "3.4.0",
+ "code": 340,
+ "size": 16426718,
+ "sha256": "ed6bed6b4d08c9bc0ddfe223c7a19e0c3ea9a16ff88224d216b5eae82f070c57",
+ "neu": "Streamer-Modus: TV zeigt nur Bild und Ton, gesteuert wird am Handy"
 }
