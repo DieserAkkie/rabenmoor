@@ -1,7 +1,7 @@
 {
- "version": "3.4.0",
- "code": 340,
+ "version": "3.4.1",
+ "code": 341,
  "size": 16426718,
- "sha256": "ed6bed6b4d08c9bc0ddfe223c7a19e0c3ea9a16ff88224d216b5eae82f070c57",
- "neu": "Streamer-Modus: TV zeigt nur Bild und Ton, gesteuert wird am Handy"
+ "sha256": "a91b541aa688a6a4fe69c89898d5de0fa43ddc2476953f2e1e8c72b5f531aafd",
+ "neu": "Streamer-Modus wieder weg, alles am Handy steuerbar"
 }
