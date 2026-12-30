@@ -1,7 +1,7 @@
 {
- "version": "3.3.0",
- "code": 330,
+ "version": "3.3.1",
+ "code": 331,
  "size": 16418526,
- "sha256": "87e9747729fa28b915fddcc7518c13cd6071f847ca5ab7469ccd972164152cc1",
- "neu": "Das Erklärvideo ist jetzt komplett in 3D"
+ "sha256": "08bb3b6afa939ab60949d4ac7d84f79fdbda7719624d4936c6e2bec85810e815",
+ "neu": "Erklärvideo ohne Balken und mit schärferem Bild"
 }

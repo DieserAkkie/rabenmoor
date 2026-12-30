@@ -87,6 +87,10 @@ const ic=(r,c='ic')=>`<svg class="${c}" aria-hidden="true"><use href="#${esc(r)}
 let st={};try{st=JSON.parse(localStorage.getItem('rm-me'))||{}}catch{}
 if(!st.pid){const a=new Uint8Array(12);crypto.getRandomValues(a);st.pid=[...a].map(x=>x.toString(16).padStart(2,'0')).join('')}
 const keep=()=>{try{localStorage.setItem('rm-me',JSON.stringify(st))}catch{}};keep();
+/* Der Name wird nur vorgeschlagen, wenn die Seite neu geöffnet wurde. Neu laden im selben Tab fragt nicht noch einmal,
+   und wer in einer laufenden Partie steckt, kommt immer sofort zurück (Nachricht mit me). */
+let frage=true;try{frage=!sessionStorage.getItem('rm-da')}catch{}
+const dabei=()=>{frage=false;try{sessionStorage.setItem('rm-da','1')}catch{}};
 let V=null,es,sel=[],awake=null,busy=false,lastSeq=-1;
 let line=Promise.resolve();const send=m=>{const p=line.then(()=>send1(m));line=p.catch(()=>{});return p};
 /* Über das Internet hat die Adresse einen Raumcode, im WLAN nicht */
@@ -156,14 +160,15 @@ function wire(){
 }
 function draw(){
   const v=V;shut();document.body.className=v&&v.night?'night':v&&v.me&&v.scr!=='end'?'tag':'';
-  if(!st.name||!v||v.scr==='join'){
+  if(!st.name||!v||v.scr==='join'||frage&&!v.me){
+    if($('nm')&&!(v&&v.err))return; // nicht beim Tippen stören
     app.innerHTML=`<div class="mid" style="width:100%"><img src="/img/akki-emblem.png" width="520" height="407" alt="AKKI" style="width:200px;height:auto"><h1>Werwölfe von Rabenmoor</h1><p class="dim">Wie heißt du?</p><input id="nm" maxlength="18" autocomplete="off" autocapitalize="words" aria-label="Dein Name" value="${esc(st.name||'')}"><p id="er" role="alert" style="color:#ff8f86">${v&&v.err?esc(v.err):''}</p><button class="go" id="jo">Mitspielen</button></div>`;
-    const f=async()=>{const n=$('nm').value.trim();if(!n){$('er').textContent='Bitte gib deinen Namen ein.';return}stay();st.name=n;keep();$('jo').disabled=true;if(!await send({t:'join',name:n})){$('er').textContent='Das Spielgerät antwortet nicht. Ist das Spiel dort offen?';$('jo').disabled=false}};
+    const f=async()=>{const n=$('nm').value.trim();if(!n){$('er').textContent='Bitte gib deinen Namen ein.';return}stay();st.name=n;keep();dabei();$('jo').disabled=true;if(!await send({t:'join',name:n})){$('er').textContent='Das Spielgerät antwortet nicht. Ist das Spiel dort offen?';$('jo').disabled=false}};
     $('jo').onclick=f;$('nm').onkeydown=e=>{if(e.key==='Enter')f()};return}
   const T=v.title?`<h2>${esc(v.title)}</h2>`:'',P=v.text?`<p>${esc(v.text)}</p>`:'';let h='';
   /* Nur nachts, tagsüber könnte jemand mitlesen */
   const pals=v.live&&v.me&&v.me.mates?v.me.mates.filter(x=>!x.d):[],mine=o=>v.night&&v.me&&v.me.love===o.n;
-  if(v.scr==='wait')h=`<div class="mid">${v.icon?ic(v.icon):v.night&&v.me?'':'<img src="/img/akki-emblem.png" width="520" height="407" alt="" style="width:150px;height:auto">'}${T}${P}</div>${v.me?'':'<div class="foot"><button id="vid">Erklärvideo ansehen</button><button id="rol">Alle Rollen</button></div>'}`;
+  if(v.scr==='wait')h=`<div class="mid">${v.icon?ic(v.icon):v.night&&v.me?'':'<img src="/img/akki-emblem.png" width="520" height="407" alt="" style="width:150px;height:auto">'}${T}${P}</div>${v.me?'':'<div class="foot"><button id="vid">Erklärvideo ansehen</button><button id="rol">Alle Rollen</button>'+(v.title==='Die Runde läuft schon'?'':'<button id="um">Namen ändern</button>')+'</div>'}`;
   else if(v.scr==='role')h=`<div class="mid"><p class="dim">${esc(v.me.name)}</p><h1>Deine Rolle ist bereit</h1><p>Halte den Knopf unten gedrückt. Lass niemanden mitschauen.</p></div><button class="go" id="ok" disabled>Ich kenne meine Rolle</button>`;
   else if(v.scr==='info')h=`<div class="mid" style="width:100%"><div class="card" style="width:100%">${v.icon?ic(v.icon):''}${T}${v.icon==='amor'&&v.title==='Verliebt'&&v.me&&v.me.love?heartBox(v.me)+`<p>${LOVE2}</p>`:P}</div></div><button class="go" id="ok">${esc(v.ok||'Weiter')}</button>`;
   else if(v.scr==='pick')h=`${T}${P}${pals.length?packBox('Dein Rudel',pals)+'<p class="dim" style="font-size:15px;font-weight:600;margin-bottom:-6px">Euer Opfer</p>':''}<div class="pick">${v.from.map(o=>`<button${mine(o)?' class="mine"':''} data-i="${+o.i}" aria-pressed="false">${mine(o)?`<span class="hb">${ic('amor','')}${esc(o.n)}</span>`:esc(o.n)}<small data-w="${+o.i}"></small></button>`).join('')}</div><div class="push row">${v.skip?`<button id="no" style="min-height:60px">${esc(v.skip)}</button>`:''}<button class="go" id="ok" disabled>${esc(v.ok)}</button></div>`;
@@ -172,6 +177,7 @@ function draw(){
   else if(v.scr==='end')h=`<div class="mid">${ic(v.icon)}<h1>${esc(v.title)}</h1>${P}</div><ul>${v.all.map(a=>`<li class="row">${ic(a.r,'s')}<span>${esc(a.n)}</span><span class="dim" style="text-align:right">${esc(a.x)}</span></li>`).join('')}</ul>`;
   app.innerHTML=h+(v.scr==='dead'||v.scr==='end'?'':foot());sel=[];wire();
   if($('vid')){$('vid').onclick=video;$('rol').onclick=allRoles}
+  if($('um'))$('um').onclick=()=>{frage=true;draw()};
   const ok=$('ok');
   if(v.scr==='info'||v.scr==='role')ok.onclick=()=>answer(1);
   if(v.scr==='pick'||v.scr==='day')app.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const i=+b.dataset.i,k=sel.indexOf(i),max=v.count||1;if(k>=0)sel.splice(k,1);else{sel.push(i);if(sel.length>max)sel.shift()}
@@ -189,7 +195,7 @@ function live(){ // Rudel: alle müssen dasselbe Opfer gewählt haben
 const got=t=>{let m;try{m=JSON.parse(t)}catch{return}
     if(m.t==='live'){if(V&&V.seq===m.seq){V.who=m.who;live()}return}
     if(V&&m.seq<V.seq&&V.seq-m.seq<36e5)return;
-    if(V&&m.seq===V.seq&&m.scr===V.scr&&JSON.stringify(m)===JSON.stringify(V))return;V=m;draw()};
+    if(V&&m.seq===V.seq&&m.scr===V.scr&&JSON.stringify(m)===JSON.stringify({...V,who:undefined}))return;V=m;if(m.me&&m.scr!=='end')dabei();draw()};
 function room(err=''){ // Adresse ohne oder mit falschem Raumcode
   shut();document.body.className='';$('net').hidden=true;
   app.innerHTML=`<div class="mid" style="width:100%"><img src="/img/akki-emblem.png" width="520" height="407" alt="AKKI" style="width:200px;height:auto"><h1>Raumcode</h1><p class="dim">Er steht auf dem Spielgerät unter dem QR-Code, ganz hinten in der Adresse.</p><input id="rc" maxlength="5" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Raumcode" style="text-align:center;letter-spacing:.2em;text-transform:uppercase"><p id="er" role="alert" style="color:#ff8f86">${esc(err)}</p><button class="go" id="jo">Weiter</button></div>`;
@@ -201,7 +207,7 @@ function dial(){
   const w=ws=new WebSocket(location.origin.replace(/^http/,'ws')+'/ws/handy/'+code()+'?pid='+st.pid);seen=Date.now();let ready=false;
   w.onmessage=e=>{seen=Date.now();retry=0;if(e.data==='o')return;let m;try{m=JSON.parse(e.data)}catch{return}
     if(m.t==='ack'){const r=acks.get(m.n);acks.delete(m.n);if(r)r(m.ok);return}
-    if(m.t==='host'){$('net').hidden=m.on;if(m.on&&!ready){ready=true;if(st.name)send({t:'join',name:st.name})}return}
+    if(m.t==='host'){$('net').hidden=m.on;if(m.on&&!ready){ready=true;if(st.name&&!frage)send({t:'join',name:st.name})}return}
     $('net').hidden=true;got(e.data)};
   w.onclose=e=>{if(ws!==w)return;ws=null;if(e.code===4404||e.code===4429){V=null;return room(e.code===4404?'Diesen Raum gibt es nicht mehr. Scanne den QR-Code noch einmal.':'Dieser Raum ist voll.')}
     $('net').hidden=false;if(e.code!==4001)timer=setTimeout(dial,Math.min(700*2**retry++,8000))}}
@@ -214,6 +220,6 @@ function open(){
 }
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){open();if(awake)try{awake.enable()}catch{}}});
 draw();open();
-if(st.name&&!FAR)send({t:'join',name:st.name});
+if(st.name&&!FAR&&!frage)send({t:'join',name:st.name});
 }
 </script></body></html>
