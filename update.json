@@ -1,7 +1,7 @@
 {
- "version": "3.4.1",
- "code": 341,
- "size": 16426718,
- "sha256": "a91b541aa688a6a4fe69c89898d5de0fa43ddc2476953f2e1e8c72b5f531aafd",
- "neu": "Streamer-Modus wieder weg, alles am Handy steuerbar"
+ "version": "3.5.0",
+ "code": 350,
+ "size": 16443102,
+ "sha256": "248405d418b97b66bdf699ee5af7bd390b3828a39f5103602d720d30e9621893",
+ "neu": "Neue Menüs: Einstellungen, Administrator und Videos testen"
 }
